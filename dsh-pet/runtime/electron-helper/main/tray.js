@@ -1,8 +1,8 @@
 'use strict';
 /**
- * 系统托盘：桌面模式的「退出」入口。
+ * 系统托盘：桌面模式的「开机自启」与「退出」入口。
  *
- * 桌宠只显示在桌面端，托盘不再承担「把宠物送到别处」——菜单里只有退出，
+ * 桌宠只显示在桌面端，托盘不再承担「把宠物送到别处」——菜单里是应用级动作，
  * 让没有宠物窗口时也能关掉桌宠。
  * @module dsh-pet/runtime/electron-helper/main/tray
  */
@@ -70,6 +70,30 @@ function createTray({
     }
   }
 
+  /** 读系统里的登录项状态：系统是唯一真源，不另存配置文件。 */
+  function isAutostartOn() {
+    try {
+      return app.getLoginItemSettings().openAtLogin === true;
+    } catch (e) {
+      console.error('[dsh-pet-desktop-helper] read login item failed:', String(e && e.message ? e.message : e));
+      return false;
+    }
+  }
+
+  /**
+   * 翻转登录项后重建菜单。
+   *
+   * 成败都以系统回读为准：写失败时菜单显示原值，不假装已经打开。
+   */
+  async function toggleAutostart() {
+    try {
+      app.setLoginItemSettings({ openAtLogin: !isAutostartOn() });
+    } catch (e) {
+      console.error('[dsh-pet-desktop-helper] set login item failed:', String(e && e.message ? e.message : e));
+    }
+    await refreshTray();
+  }
+
   /**
    * 按当前配置拼托盘菜单；返回 null 表示此时不该有托盘（开关关掉）。
    *
@@ -83,6 +107,9 @@ function createTray({
     // 免得一份老配置或一个错值让托盘无声消失。
     if (merged && merged.main && merged.main.trayEnabled === false) return null;
     const canQuit = await canQuitSelf();
+    // 只给独立应用：bridge 下 helper 由宿主拉起，自己起来会被存活检查判死；
+    // Linux 上 Electron 没有登录项实现，不自己写 .desktop。
+    const canAutostart = appMode && !isBridge && (process.platform === 'win32' || process.platform === 'darwin');
     const quitApp = () => {
       if (!isBridge || appMode) {
         app.quit();
@@ -93,11 +120,25 @@ function createTray({
         console.error('[dsh-pet-desktop-helper] tray quit failed:', String(e && e.message ? e.message : e));
       });
     };
-    return Menu.buildFromTemplate(canQuit ? [{ label: '退出', click: quitApp }] : []);
+    // 自启与退出都是应用级动作，不挂在某只宠物名下。
+    const appItems = [
+      ...(canAutostart
+        ? [
+            {
+              label: '开机自启',
+              type: 'checkbox',
+              checked: isAutostartOn(),
+              click: () => void toggleAutostart(),
+            },
+          ]
+        : []),
+      ...(canQuit ? [{ label: '退出', click: quitApp }] : []),
+    ];
+    return Menu.buildFromTemplate(appItems);
   }
 
   /**
-   * 建托盘：菜单里只有「退出」——没有宠物窗口时也能关掉桌宠。
+   * 建托盘：菜单里是「开机自启」与「退出」——没有宠物窗口时也能关掉桌宠。
    */
   async function startTray() {
     try {
