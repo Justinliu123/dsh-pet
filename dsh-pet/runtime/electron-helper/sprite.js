@@ -72,7 +72,8 @@ class PetSprite {
     this.margin = {
       t: Math.max(m, S.bubbleTopMarginPx(fontConf, this.size), S.todoPanelTopMarginPx(fontConf, this.size)),
       r: m,
-      b: m,
+      // 贴顶翻到宠物下方时（.is-below），带表情包的气泡同样需要足够底部透明余量，免得被窗口底边往上压回挡住身体。
+      b: Math.max(m, Math.ceil(S.bubbleMaxHeightPx(fontConf, this.size)) + 16),
       l: m,
     };
     // 本体在窗口内的偏移：不钳制时等于上面的余量，窗口被系统钳回工作区时变大（见 fitWindow）。
