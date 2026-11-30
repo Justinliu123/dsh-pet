@@ -57,10 +57,7 @@ export function readAppPresence(userRoot: string): AppPresence | undefined {
 /**
  * 写/刷新存活标记。startedAt 在同一 pid 上保持不变（重启后 pid 变，自然刷新）。
  */
-export function writeAppPresence(
-  userRoot: string,
-  options: { pid?: number; now?: number } = {},
-): AppPresence {
+export function writeAppPresence(userRoot: string, options: { pid?: number; now?: number } = {}): AppPresence {
   const pid = options.pid ?? process.pid;
   const now = options.now ?? Date.now();
   const previous = readAppPresence(userRoot);
@@ -114,10 +111,7 @@ export interface StandaloneRunningOptions {
 /**
  * 独立桌宠是否正在本机运行：pid 活着 且 心跳新鲜。任一不满足都算没在跑。
  */
-export function isStandaloneAppRunning(
-  userRoot: string,
-  options: StandaloneRunningOptions = {},
-): boolean {
+export function isStandaloneAppRunning(userRoot: string, options: StandaloneRunningOptions = {}): boolean {
   const presence = readAppPresence(userRoot);
   if (presence === undefined) return false;
   if (options.ignorePid !== undefined && presence.pid === options.ignorePid) return false;

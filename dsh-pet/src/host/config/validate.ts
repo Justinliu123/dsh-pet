@@ -222,9 +222,18 @@ export function bubbleRowsValid(value: unknown): boolean {
     if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
     const item = row as Record<string, unknown>;
     if (typeof item.text !== 'string' || item.text.length === 0 || item.text.length > 120) return false;
-    if (item.color !== undefined && (typeof item.color !== 'string' || !BUBBLE_ROW_COLORS.test(item.color))) return false;
-    if (item.size !== undefined && (typeof item.size !== 'number' || !Number.isFinite(item.size) || item.size < 8 || item.size > 48)) return false;
-    if (item.align !== undefined && (typeof item.align !== 'string' || !BUBBLE_ROW_ALIGNS.includes(item.align as 'left' | 'center' | 'right'))) return false;
+    if (item.color !== undefined && (typeof item.color !== 'string' || !BUBBLE_ROW_COLORS.test(item.color)))
+      return false;
+    if (
+      item.size !== undefined &&
+      (typeof item.size !== 'number' || !Number.isFinite(item.size) || item.size < 8 || item.size > 48)
+    )
+      return false;
+    if (
+      item.align !== undefined &&
+      (typeof item.align !== 'string' || !BUBBLE_ROW_ALIGNS.includes(item.align as 'left' | 'center' | 'right'))
+    )
+      return false;
     if (item.bold !== undefined && typeof item.bold !== 'boolean') return false;
   }
   return true;

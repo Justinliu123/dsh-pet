@@ -31,7 +31,12 @@ test('非法形状：空数组、超长、未知 kind、enabled 类型错都拒'
 test('每一页都能带自己的内容：id / title / template 合法就收', () => {
   assert.equal(
     bubbleClickStepsValid([
-      { kind: 'custom', id: 'c1', title: '余额速览', template: [{ text: '余额 {balance}', color: '#ffd479', size: 16, align: 'center', bold: true }] },
+      {
+        kind: 'custom',
+        id: 'c1',
+        title: '余额速览',
+        template: [{ text: '余额 {balance}', color: '#ffd479', size: 16, align: 'center', bold: true }],
+      },
       { kind: 'summary', template: [{ text: '周额度 {weekly}' }] },
     ]),
     true,

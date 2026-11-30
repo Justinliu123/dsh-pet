@@ -5,12 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { BalanceState } from './types.ts';
-import {
-  DEFAULT_BUBBLE_CLICK_STEPS,
-  clickPageCount,
-  clickPageKinds,
-  clickPageView,
-} from './view.ts';
+import { DEFAULT_BUBBLE_CLICK_STEPS, clickPageCount, clickPageKinds, clickPageView } from './view.ts';
 
 const combined = {
   ok: true,
@@ -38,9 +33,9 @@ const windowsOnly = {
 } as unknown as BalanceState;
 
 test('缺省队列：收起 → 明细 → 峰谷（组合视图三页）', () => {
-  assert.deepEqual(clickPageKinds(combined), ['summary', 'detail', 'pricing']);
-  assert.equal(clickPageCount(combined), 3);
-  assert.deepEqual(clickPageView(combined, 0), clickPageView(combined, -5), '越界夹到首页');
+  assert.deepEqual(clickPageKinds(combined, undefined), ['summary', 'detail', 'pricing']);
+  assert.equal(clickPageCount(combined, undefined), 3);
+  assert.deepEqual(clickPageView(combined, 0, undefined), clickPageView(combined, -5, undefined), '越界夹到首页');
   assert.equal(clickPageCount(combined, DEFAULT_BUBBLE_CLICK_STEPS, { pricing: false }), 2);
 });
 
@@ -62,14 +57,17 @@ test('enabled:false 跳过；whisper 只在有文案时出现', () => {
 test('去重保序；全关退回收起态', () => {
   const steps = [{ kind: 'detail' }, { kind: 'summary' }, { kind: 'detail' }] as const;
   assert.deepEqual(clickPageKinds(combined, steps), ['detail', 'summary']);
-  const allOff = [{ kind: 'detail', enabled: false }, { kind: 'pricing', enabled: false }] as const;
+  const allOff = [
+    { kind: 'detail', enabled: false },
+    { kind: 'pricing', enabled: false },
+  ] as const;
   assert.deepEqual(clickPageKinds(combined, allOff), ['summary']);
 });
 
 test('纯窗口服务商没有峰谷页；关掉明细时用量页一起去掉', () => {
-  assert.deepEqual(clickPageKinds(windowsOnly), ['summary', 'detail']);
+  assert.deepEqual(clickPageKinds(windowsOnly, undefined), ['summary', 'detail']);
   const withUsage = { ...combined, usage: { inputTokens: 1, outputTokens: 2 } } as unknown as BalanceState;
-  assert.deepEqual(clickPageKinds(withUsage), ['summary', 'detail', 'usage', 'pricing']);
+  assert.deepEqual(clickPageKinds(withUsage, undefined), ['summary', 'detail', 'usage', 'pricing']);
   assert.deepEqual(clickPageKinds(withUsage, DEFAULT_BUBBLE_CLICK_STEPS, { detail: false }), ['summary', 'pricing']);
 });
 
@@ -117,8 +115,8 @@ test('纯账户金额（DeepSeek 官方 key）也有明细与峰谷页', () => {
     wallets: [{ currency: 'CNY', total: '93.05', granted: '0', toppedUp: '93.05', fullBalance: '100' }],
     todaySpend: 7.82,
   } as unknown as BalanceState;
-  assert.deepEqual(clickPageKinds(money), ['summary', 'detail', 'pricing']);
-  const detail = clickPageView(money, 1);
+  assert.deepEqual(clickPageKinds(money, undefined), ['summary', 'detail', 'pricing']);
+  const detail = clickPageView(money, 1, undefined);
   assert.ok(detail.some((row) => /满额/.test(row.text)));
   assert.ok(detail.some((row) => /今日已用/.test(row.text)));
 });
@@ -130,7 +128,7 @@ test('非 DeepSeek 的账户金额不显示峰谷页，但仍有明细页', () =
     ok: true,
     wallets: [{ currency: 'USD', total: '5', granted: '0', toppedUp: '5' }],
   } as unknown as BalanceState;
-  assert.deepEqual(clickPageKinds(other), ['summary', 'detail']);
+  assert.deepEqual(clickPageKinds(other, undefined), ['summary', 'detail']);
 });
 
 test('新队列优先：旧的两个开关不会把队列里的明细/峰谷吃掉', () => {

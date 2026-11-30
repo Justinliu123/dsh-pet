@@ -67,7 +67,6 @@ test('缺省口径仍是「已用」，不影响既有服务商', () => {
   ]);
 });
 
-
 test('组合视图：账户余额 + 今日已用 + MiniMax 窗口按顺序编排', () => {
   const state = toBalanceState(
     windowsLeaf({

@@ -62,10 +62,7 @@ test('判定运行中三个条件缺一不可：文件、心跳新鲜、pid 活�
 
     writeAppPresence(dir, { pid: 4242, now: 1_000 });
     // 新鲜且 pid 活 → 在跑
-    assert.equal(
-      isStandaloneAppRunning(dir, { now: 1_000, isProcessAlive: (pid) => pid === 4242 }),
-      true,
-    );
+    assert.equal(isStandaloneAppRunning(dir, { now: 1_000, isProcessAlive: (pid) => pid === 4242 }), true);
     // pid 死了 → 不在跑（哪怕文件还在、心跳还新）
     assert.equal(isStandaloneAppRunning(dir, { now: 1_000, isProcessAlive: () => false }), false);
     // 心跳过期 → 不在跑（哪怕 pid 还活着：可能是被复用的 pid）

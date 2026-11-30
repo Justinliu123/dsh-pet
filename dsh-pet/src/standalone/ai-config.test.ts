@@ -268,7 +268,6 @@ test('旧配置文件缺后加字段：铺默认值后仍可读，不因 strict 
   }
 });
 
-
 test('多家密钥并存：往别家写密钥不切换当前服务商；clearKeyOf 只删指定那一栏', async () => {
   const home = mkdtempSync(join(tmpdir(), 'pet-ai-multi-'));
   try {

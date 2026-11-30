@@ -72,7 +72,8 @@ export function bubbleTemplateContext(
   return {
     balance: account === undefined ? '--' : moneyText(account.total),
     tier: tier === 'peak' ? '峰' : tier === 'idle' ? '谷' : '',
-    todaySpend: state !== undefined && state.ok && state.todaySpend !== undefined ? moneyText(state.todaySpend.toFixed(2)) : '--',
+    todaySpend:
+      state !== undefined && state.ok && state.todaySpend !== undefined ? moneyText(state.todaySpend.toFixed(2)) : '--',
     rolling: percentText(windows?.rolling),
     rollingReset: countdown(windows?.rollingResetsAt, now),
     weekly: percentText(windows?.weekly),

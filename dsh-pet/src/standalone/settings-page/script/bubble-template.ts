@@ -21,7 +21,10 @@ export interface BubbleTemplateScriptOptions {
   /** 新建自定义页时的默认行（值由 shared 的 BUBBLE_CUSTOM_DEFAULT_ROWS 提供）。 */
   readonly defaultRows: readonly { readonly text: string; readonly size?: number; readonly align?: string }[];
   /** 预置页的编辑种子：点「编辑」时预填什么（值由 shared 的 bubbleStepSeedTemplate 提供）。 */
-  readonly stepSeeds: Record<string, readonly { readonly text: string; readonly size?: number; readonly align?: string }[]>;
+  readonly stepSeeds: Record<
+    string,
+    readonly { readonly text: string; readonly size?: number; readonly align?: string }[]
+  >;
   /** 内置预置页：设置页「＋ 加入编排」下拉里能直接加回来的页面（值由 shared 的 BUBBLE_PRESET_PAGES 提供）。 */
   readonly presets: readonly {
     readonly kind: string;

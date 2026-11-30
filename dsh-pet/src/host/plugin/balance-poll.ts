@@ -114,8 +114,7 @@ export function createBalancePoll(deps: BalancePollInput) {
       // 独立模式没有 DSH 账号服务：'deepseek-account' 只能换成 API Key 路由（deepseek-official），
       // 否则那一段永远 credential-missing，组合视图就只剩一家。
       const partnerRaw = partnerProviderOf(provider);
-      const partner =
-        partnerRaw === 'deepseek-account' && standalone !== undefined ? 'deepseek-official' : partnerRaw;
+      const partner = partnerRaw === 'deepseek-account' && standalone !== undefined ? 'deepseek-official' : partnerRaw;
       const extra = partner === undefined ? undefined : await queryBalance(partner, resolveKey, resolveAccount);
       if (extra) spend.observe(extra);
       const result = composeBalance(base, extra, spend);

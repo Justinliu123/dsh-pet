@@ -249,7 +249,14 @@ const patchSchema = z
     clearKey: z.boolean().optional(),
     /** 指定清空哪一栏密钥：设置页的多服务商列表用它在不切换当前服务商的情况下删掉别家的密钥。 */
     clearKeyOf: z
-      .enum(['DEEPSEEK_API_KEY', 'MINIMAX_CN_API_KEY', 'MINIMAX_API_KEY', 'OPENCODE_GO_API_KEY', 'COMMANDCODE_API_KEY', 'CUSTOM_API_KEY'])
+      .enum([
+        'DEEPSEEK_API_KEY',
+        'MINIMAX_CN_API_KEY',
+        'MINIMAX_API_KEY',
+        'OPENCODE_GO_API_KEY',
+        'COMMANDCODE_API_KEY',
+        'CUSTOM_API_KEY',
+      ])
       .optional(),
     clearDeepseekKey: z.boolean().optional(),
     /** 旧文件会带这个键；读盘时整份配置也走补丁校验，所以必须接受，但取值一律被覆盖成 true。 */
@@ -314,7 +321,10 @@ export function migrateLegacySettings(input: unknown): unknown {
  * 在 zod 之前归一——schema 会把空格当非法字符拒掉，用户却以为「填的是对的」。
  */
 function stripSecretWrapper(value: string): string {
-  return value.replace(/^Bearer\s+/i, '').replace(/^["']+|["']+$/g, '').trim();
+  return value
+    .replace(/^Bearer\s+/i, '')
+    .replace(/^["']+|["']+$/g, '')
+    .trim();
 }
 
 /** 把补丁里的密钥字段先做一次外壳归一；其余字段原样交给 zod。 */

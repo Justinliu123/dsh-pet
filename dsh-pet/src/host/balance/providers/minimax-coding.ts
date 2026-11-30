@@ -62,9 +62,7 @@ export function parseMinimaxRemains(body: unknown, provider: string): BalanceSuc
   }
   const list = obj(body)?.model_remains;
   if (!Array.isArray(list)) throw new Error('dsh-pet: MiniMax 额度响应缺少 model_remains');
-  const entries = list
-    .map((item) => obj(item))
-    .filter((item): item is Record<string, unknown> => item !== undefined);
+  const entries = list.map((item) => obj(item)).filter((item): item is Record<string, unknown> => item !== undefined);
   // 接口会同时列出 general / video 等条目：coding plan 的对话额度是 general，没有就取第一条。
   const entry = entries.find((item) => item.model_name === 'general') ?? entries[0];
   if (!entry) throw new Error('dsh-pet: MiniMax 额度响应为空');

@@ -225,9 +225,7 @@ export function createDshBridge(options: DshBridgeOptions): DshBridge {
     lastError = null;
     if (!connected) {
       connected = true;
-      options.log(
-        `[dsh-pet] DSH 桥已连接：${origin}（会话工作状态/通知/说话来自 DSH；余额与账本由本机负责）`,
-      );
+      options.log(`[dsh-pet] DSH 桥已连接：${origin}（会话工作状态/通知/说话来自 DSH；余额与账本由本机负责）`);
     }
   };
 

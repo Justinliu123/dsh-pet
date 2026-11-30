@@ -371,4 +371,3 @@ function applyRowStyle(el, row) {
   if (style.align) el.style.textAlign = style.align;
   if (style.bold === true) el.style.fontWeight = '700';
 }
-

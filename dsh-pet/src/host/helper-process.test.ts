@@ -107,11 +107,7 @@ describe('dshHomeDir —— $DSH_HOME 解析', () => {
       const home = join(dir, 'deepseek');
       mkdirSync(join(dir, 'DSH NEXT', 'home'), { recursive: true });
       mkdirSync(home, { recursive: true });
-      writeFileSync(
-        join(dir, 'DSH NEXT', 'home', 'desktop-next-location.json'),
-        JSON.stringify({ home }),
-        'utf8',
-      );
+      writeFileSync(join(dir, 'DSH NEXT', 'home', 'desktop-next-location.json'), JSON.stringify({ home }), 'utf8');
       process.env.APPDATA = dir;
       try {
         assert.equal(dshHomeDir(), home);
@@ -154,11 +150,17 @@ describe('dshNextHomeDir —— DSH NEXT 记录的数据目录', () => {
   });
 
   test('没有记录时返回 undefined', () => {
-    assert.equal(dshNextHomeDir('C:\\AppData', () => undefined), undefined);
+    assert.equal(
+      dshNextHomeDir('C:\\AppData', () => undefined),
+      undefined,
+    );
   });
 
   test('坏掉的 JSON 不应让解析崩掉', () => {
-    assert.equal(dshNextHomeDir('C:\\AppData', () => '{not json'), undefined);
+    assert.equal(
+      dshNextHomeDir('C:\\AppData', () => '{not json'),
+      undefined,
+    );
   });
 
   test('记录的目录已经不存在时忽略它', () => {

@@ -10,11 +10,7 @@ import { parseMinimaxRemains } from './providers/minimax-coding.ts';
 
 test('MiniMax：base_resp 非 0 时按「拒绝」报错，并带上服务商原话', () => {
   assert.throws(
-    () =>
-      parseMinimaxRemains(
-        { base_resp: { status_code: 1004, status_msg: 'invalid api key' } },
-        'minimax-cn',
-      ),
+    () => parseMinimaxRemains({ base_resp: { status_code: 1004, status_msg: 'invalid api key' } }, 'minimax-cn'),
     /MiniMax 拒绝了这次请求：invalid api key/,
   );
 });
@@ -23,7 +19,9 @@ test('MiniMax：base_resp 缺失或为 0 时照常解析窗口', () => {
   const ok = parseMinimaxRemains(
     {
       base_resp: { status_code: 0, status_msg: 'success' },
-      model_remains: [{ model_name: 'general', current_interval_remaining_percent: 38, current_weekly_remaining_percent: 52 }],
+      model_remains: [
+        { model_name: 'general', current_interval_remaining_percent: 38, current_weekly_remaining_percent: 52 },
+      ],
     },
     'minimax-cn',
   );

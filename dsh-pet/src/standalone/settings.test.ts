@@ -312,7 +312,10 @@ test('气泡预览：预设页的行直接用真实余额算出来，不再拿�
   assert.match(script, /function bubbleStepPreviewRows/);
   assert.match(script, /BUBBLE_LIVE_PREVIEWS\[step\.kind\]/);
   // 面板画完就拉一次余额，保存后也刷新一次
-  assert.match(script, /for \(const builder of bubbleCards\(\)\) host\.append\(builder\(\)\);[\s\S]{0,200}loadBubbleLivePreviews\(\);/);
+  assert.match(
+    script,
+    /for \(const builder of bubbleCards\(\)\) host\.append\(builder\(\)\);[\s\S]{0,200}loadBubbleLivePreviews\(\);/,
+  );
 });
 
 test('settings validation accepts per-service keys and profiles, rejects unknown fields', () => {
@@ -386,7 +389,7 @@ test('settings shell is accessible, self contained, and never saves browser secr
   assert.match(settingsPage, /id="panel-bubble"/);
   assert.match(settingsPage, /id="panel-ai"/);
   // 三个分区各一个保存按钮：合在一个页面时用户点错过保存（桌宠 / 气泡 / AI）。
-  assert.equal(settingsPage.match(/class="btn primary"/g).length, 3);
+  assert.equal(settingsPage.match(/class="btn primary"/g)?.length, 3);
   assert.match(settingsPage, /id="pet-save"[^>]*>保存桌宠设置/);
   assert.match(settingsPage, /id="bubble-save"[^>]*>保存气泡设置/);
   assert.match(settingsPage, /id="save"[^>]*>保存 AI 设置/);
@@ -535,7 +538,6 @@ test('模型搜索：输入即过滤，大小写无关，清空恢复全部', as
   assert.equal(second.hidden, false);
 });
 
-
 test('内置预置页：下拉里能按名字加回 DeepSeek 余额 / MiniMax 额度 / 峰谷价目', () => {
   const script = Array.isArray(settingsScript) ? settingsScript.join('') : String(settingsScript);
   assert.match(script, /var BUBBLE_PRESET_PAGES = /);
@@ -547,7 +549,6 @@ test('内置预置页：下拉里能按名字加回 DeepSeek 余额 / MiniMax �
   assert.doesNotMatch(script, /defs\.filter\(function \(def\) \{\s*return def\.kind !== 'custom'/);
 });
 
-
 test('AI 面板：多家服务商的密钥各自保存/删除，不切换当前服务商', () => {
   const script = Array.isArray(settingsScript) ? settingsScript.join('') : String(settingsScript);
   assert.match(script, /function renderKeyList\(/);
@@ -557,7 +558,6 @@ test('AI 面板：多家服务商的密钥各自保存/删除，不切换当前�
   // 列表必须画在 populateAi 里，否则保存完全家之后新状态不会刷新
   assert.match(script, /renderKeyList\(\);\s*\}/);
 });
-
 
 test('AI 面板：每家密钥都能单独「测试」，结果就地显示', () => {
   const script = Array.isArray(settingsScript) ? settingsScript.join('') : String(settingsScript);

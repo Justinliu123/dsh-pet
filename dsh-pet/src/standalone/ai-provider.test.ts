@@ -151,9 +151,11 @@ test('设置视图带服务商目录；切换服务商回填该家 profile，余
 test('MiniMax 预制：只填密钥即可用，地址与默认模型都来自名录', async () => {
   await fixture(
     async (ai) => {
-      const services = (ai.getSettings() as unknown as {
-        services: Array<{ id: string; label: string; defaultModel?: string; keyName: string }>;
-      }).services;
+      const services = (
+        ai.getSettings() as unknown as {
+          services: Array<{ id: string; label: string; defaultModel?: string; keyName: string }>;
+        }
+      ).services;
       const cn = services.find((entry) => entry.id === 'minimax-cn');
       const intl = services.find((entry) => entry.id === 'minimax');
       assert.ok(cn !== undefined && intl !== undefined, '国内与国际站都要在目录里');
@@ -178,30 +180,27 @@ test('模型清单拉不到时退回内置候选；鉴权失败仍暴露真实�
   let mode: 'not-found' | 'auth' = 'not-found';
   const fetcher = (async () =>
     mode === 'auth' ? new Response('', { status: 401 }) : new Response('not found', { status: 404 })) as typeof fetch;
-  await fixture(
-    async (ai) => {
-      await ai.saveSettings({ service: 'deepseek-official', keys: { DEEPSEEK_API_KEY: 'sk-ds-key' } });
-      // 端点不给 /models：退回名录里的候选，并说明为什么退化。
-      const degraded = await ai.discoverModels({});
-      assert.equal(degraded.ok, true, '拿不到清单也要能选模型');
-      if (degraded.ok) {
-        assert.deepEqual(
-          degraded.models.map((model) => model.id),
-          ['deepseek-chat', 'deepseek-reasoner'],
-        );
-        assert.match(String(degraded.message), /内置候选/);
-      }
-      // 密钥被拒是真实原因，不能被候选清单盖掉。
-      mode = 'auth';
-      const denied = await ai.discoverModels({});
-      assert.equal(denied.ok, false);
-      if (!denied.ok) {
-        assert.equal(denied.code, 'auth');
-        assert.match(denied.message, /api\.deepseek\.com/, '报错要带被拒的地址');
-      }
-    },
-    fetcher,
-  );
+  await fixture(async (ai) => {
+    await ai.saveSettings({ service: 'deepseek-official', keys: { DEEPSEEK_API_KEY: 'sk-ds-key' } });
+    // 端点不给 /models：退回名录里的候选，并说明为什么退化。
+    const degraded = await ai.discoverModels({});
+    assert.equal(degraded.ok, true, '拿不到清单也要能选模型');
+    if (degraded.ok) {
+      assert.deepEqual(
+        degraded.models.map((model) => model.id),
+        ['deepseek-chat', 'deepseek-reasoner'],
+      );
+      assert.match(String(degraded.message), /内置候选/);
+    }
+    // 密钥被拒是真实原因，不能被候选清单盖掉。
+    mode = 'auth';
+    const denied = await ai.discoverModels({});
+    assert.equal(denied.ok, false);
+    if (!denied.ok) {
+      assert.equal(denied.code, 'auth');
+      assert.match(denied.message, /api\.deepseek\.com/, '报错要带被拒的地址');
+    }
+  }, fetcher);
 });
 
 test('DeepSeek 密钥不像 sk- 开头时提前拦下，不去撞 401', async () => {
@@ -236,10 +235,9 @@ test('401 时把服务商原话拼进提示，且不把密钥回显出去', asyn
       }
     },
     async () =>
-      new Response(
-        JSON.stringify({ error: { message: 'Authentication Fails, Your api key: ****-tail is invalid' } }),
-        { status: 401 },
-      ),
+      new Response(JSON.stringify({ error: { message: 'Authentication Fails, Your api key: ****-tail is invalid' } }), {
+        status: 401,
+      }),
   );
 });
 
@@ -530,7 +528,6 @@ test('testConnection checks parameters and reports success or friendly error', a
     },
   );
 });
-
 
 test('单家密钥测试：只验点名那一家的密钥，不切换当前服务商、也不要求先保存', async () => {
   const home = mkdtempSync(join(tmpdir(), 'pet-ai-testkey-'));

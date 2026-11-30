@@ -25,7 +25,7 @@ function modelService() {
       };
     },
     isReady: () => true,
-    balanceAuth: () => ({ provider: 'deepseek-official', apiKey: 'fake-key' }),
+    balanceAuth: () => ({ provider: 'deepseek-official', apiKey: 'fake-key', keys: {} }),
     deepseekKey: () => '',
     dispose: () => calls.push('dispose'),
   };

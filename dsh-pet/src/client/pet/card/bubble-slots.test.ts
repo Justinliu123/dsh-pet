@@ -161,10 +161,7 @@ describe('decideBubbleSlot —— 提醒确认与点击编排要压过任务气�
   });
 
   test('自动轮的余额仍然低于碎碎念与终态任务（只有点击才提权）', () => {
-    assert.equal(
-      decideBubbleSlot(input({ balanceOn: true, whisperOn: true, whisperText: '在' })),
-      'whisper',
-    );
+    assert.equal(decideBubbleSlot(input({ balanceOn: true, whisperOn: true, whisperText: '在' })), 'whisper');
     assert.equal(
       decideBubbleSlot(input({ balanceOn: true, workTerminal: true, workOn: true, workText: '跑完了' })),
       'work-terminal',
@@ -172,10 +169,7 @@ describe('decideBubbleSlot —— 提醒确认与点击编排要压过任务气�
   });
 
   test('点击余额但数据不可用：不占槽位（避免顶掉提醒后什么都没显示）', () => {
-    assert.equal(
-      decideBubbleSlot(input({ balanceClicked: true, balanceOn: true, balanceAvailable: false })),
-      'none',
-    );
+    assert.equal(decideBubbleSlot(input({ balanceClicked: true, balanceOn: true, balanceAvailable: false })), 'none');
   });
 });
 
@@ -191,7 +185,7 @@ describe('balancePageCount —— 点击编排的页开关', () => {
   test('关掉峰谷页：组合视图少一页', () => {
     const combined: BalanceState = {
       ...windowsState,
-      accountWallets: [{ currency: 'CNY', total: '11.44' }],
+      accountWallets: [{ currency: 'CNY', total: '11.44', granted: '0.00', toppedUp: '11.44' }],
       accountTier: 'peak',
     };
     assert.equal(balancePageCount(combined), 3);

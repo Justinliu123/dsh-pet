@@ -98,8 +98,9 @@ async function run(logger: StandaloneLogger, options: { port: number }): Promise
   // 独立桌宠心跳与 DSH 桥：DSH 宿主在跑时接入工作状态/通知/余额；DSH 不在时桥静默断开。
   // 桥文件在机器级共享目录（插件与独立版都认），与各自的数据根无关。
   const bridgeRoot = bridgeDir();
-  let presence: AppPresenceHandle | undefined;
-  let bridge: DshBridge | undefined;
+  // 不能改 const：shutdown 闭包先于赋值定义，赋值前触发收尾也得读到 undefined 而不是 TDZ 报错。
+  let presence: AppPresenceHandle | undefined = undefined;
+  let bridge: DshBridge | undefined = undefined;
   const shutdown = async (reason: string): Promise<void> => {
     if (shuttingDown) return;
     shuttingDown = true;

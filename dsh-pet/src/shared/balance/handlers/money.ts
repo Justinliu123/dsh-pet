@@ -41,14 +41,13 @@ function moneyRows(v: BalanceView): BalanceBubbleRow[] {
     .sort((a, b) => (a.currency === 'CNY' ? 0 : 1) - (b.currency === 'CNY' ? 0 : 1));
   const amount =
     visible.length > 0 ? visible.map((w) => (w.currency === 'USD' ? '$' : '¥') + w.total).join('/') : '¥0.00';
-  const rows: BalanceBubbleRow[] =
-    !v.tier
-      ? [{ role: 'label', text: '余额 ' + amount }]
-      : [
-          { role: 'label', text: '余额（' },
-          { role: 'tier', tier: v.tier, text: v.tier === 'peak' ? '峰' : '谷' },
-          { role: 'label', text: '）' + amount },
-        ];
+  const rows: BalanceBubbleRow[] = !v.tier
+    ? [{ role: 'label', text: '余额 ' + amount }]
+    : [
+        { role: 'label', text: '余额（' },
+        { role: 'tier', tier: v.tier, text: v.tier === 'peak' ? '峰' : '谷' },
+        { role: 'label', text: '）' + amount },
+      ];
   if (v.todaySpend !== undefined) rows.push({ role: 'sub', text: '今日已用 ¥' + v.todaySpend.toFixed(2) });
   return rows;
 }
@@ -60,9 +59,7 @@ function moneyRows(v: BalanceView): BalanceBubbleRow[] {
  * 纯账户余额（DeepSeek 官方 key）场景下也有可读内容，而不是和收起态一模一样。
  */
 function moneyDetailRows(v: BalanceView): BalanceBubbleRow[] {
-  const wallets = (v.wallets ?? []).filter(
-    (w) => Number(w.total) !== 0 || Number(w.fullBalance ?? 0) > 0,
-  );
+  const wallets = (v.wallets ?? []).filter((w) => Number(w.total) !== 0 || Number(w.fullBalance ?? 0) > 0);
   if (wallets.length === 0) return moneyRows(v);
   const rows: BalanceBubbleRow[] = [];
   for (const w of wallets) {

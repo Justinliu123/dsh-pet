@@ -102,7 +102,10 @@ export interface BubblePageOptions {
 
 /** windows 形态按编排选项算出来的页序列：第 0 页永远是收起态。
  *  明细与用量是一体的（用量页挂在明细后面），关掉明细时用量也一起去掉，避免翻页跳空。 */
-function windowPageKinds(state: BalanceState, options: BubblePageOptions): Array<'summary' | 'detail' | 'usage' | 'pricing'> {
+function windowPageKinds(
+  state: BalanceState,
+  options: BubblePageOptions,
+): Array<'summary' | 'detail' | 'usage' | 'pricing'> {
   const kinds: Array<'summary' | 'detail' | 'usage' | 'pricing'> = ['summary'];
   if (options.detail !== false) {
     kinds.push('detail');
@@ -183,7 +186,8 @@ export function resolveBubblePages(
     if (step === null || typeof step !== 'object') continue;
     if (step.enabled === false) continue;
     const kind = step.kind;
-    if (kind !== 'summary' && kind !== 'detail' && kind !== 'pricing' && kind !== 'whisper' && kind !== 'custom') continue;
+    if (kind !== 'summary' && kind !== 'detail' && kind !== 'pricing' && kind !== 'whisper' && kind !== 'custom')
+      continue;
     const key = bubbleStepKey(step, index);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -271,7 +275,7 @@ export function clickPageView(
   if (page.kind === 'whisper') return [{ role: 'label', text: whisperText ?? '' }];
   if (page.kind === 'pricing') return pricingRows();
   if (page.kind === 'detail') {
-    return page.variant === 'usage' ? handler.usage?.(state) ?? balanceDetailView(state) : balanceDetailView(state);
+    return page.variant === 'usage' ? (handler.usage?.(state) ?? balanceDetailView(state)) : balanceDetailView(state);
   }
   return handler.rows(state);
 }
@@ -293,7 +297,11 @@ export function balancePageCount(state: BalanceState, options: BubblePageOptions
  * 指定页的气泡行数据：按编排选项取对应页；越界页回落到最后一页有内容的页，
  * 不返回空数组——空白气泡比停在前一页更像坏了。
  */
-export function balancePageView(state: BalanceState, page: number, options: BubblePageOptions = {}): BalanceBubbleRow[] {
+export function balancePageView(
+  state: BalanceState,
+  page: number,
+  options: BubblePageOptions = {},
+): BalanceBubbleRow[] {
   if (!state.ok) return unavailableRows(state);
   const handler = HANDLERS[state.shape];
   if (state.shape !== 'windows' || page <= 0) return handler.rows(state);

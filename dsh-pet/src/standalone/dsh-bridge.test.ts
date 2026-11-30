@@ -34,8 +34,6 @@ function fakeStore(): FakeStore {
   const writes: string[] = [];
   let counter = 0;
   return {
-    sections,
-    pets,
     writes,
     snapshot: { sections, pets },
     read(): BridgeLocalSnapshot {
@@ -79,7 +77,9 @@ const remoteState: RemoteStateSnapshot = {
 
 test('planMirror：首次把所有镜像段与指令叶子写进来', () => {
   const { writes, seen } = planMirror({ remote: remoteState, seen: createMirrorSeen(), localSections: {} });
-  const kinds = writes.map((write) => (write.kind === 'section' ? `s:${write.name}` : `p:${write.petId}:${write.leaf}`));
+  const kinds = writes.map((write) =>
+    write.kind === 'section' ? `s:${write.name}` : `p:${write.petId}:${write.leaf}`,
+  );
   assert.deepEqual(kinds, ['s:workStatus', 's:notify', 'p:default:say', 'p:default:anim']);
   assert.equal(seen.sections.workStatus, 8);
   assert.equal(seen.pets['default\u0000say'], 11);
@@ -199,10 +199,7 @@ test('桥集成：没有描述文件时从 DSH 日志兜底发现入口', async 
   try {
     mkdirSync(userRoot, { recursive: true });
     mkdirSync(join(dshHome, 'logs'));
-    writeFileSync(
-      join(dshHome, 'logs', 'desktop-next.log'),
-      '[info] dsh web: http://127.0.0.1:55555/?token=****\n',
-    );
+    writeFileSync(join(dshHome, 'logs', 'desktop-next.log'), '[info] dsh web: http://127.0.0.1:55555/?token=****\n');
     const bridge = createDshBridge({
       state: store,
       userRoot,

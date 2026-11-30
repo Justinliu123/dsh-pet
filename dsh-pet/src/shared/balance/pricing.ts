@@ -148,7 +148,10 @@ export function countdownText(deltaMs: number): string {
 }
 
 /** 单价三元组的展示：`0.02 / 1 / 4`。 */
-function priceText(price: { hit: readonly number[]; miss: readonly number[]; out: readonly number[] }, peak: boolean): string {
+function priceText(
+  price: { hit: readonly number[]; miss: readonly number[]; out: readonly number[] },
+  peak: boolean,
+): string {
   const at = peak ? 1 : 0;
   const pick = (pair: readonly number[]): number => pair[at] as number;
   return '¥' + pick(price.hit) + ' / ¥' + pick(price.miss) + ' / ¥' + pick(price.out);

@@ -52,7 +52,11 @@ test('坏 JSON、缺字段、版本不认识一律当「没有桥」', () => {
   try {
     writeFileSync(bridgeDescriptorPath(dir), '{oops', 'utf8');
     assert.equal(readBridgeDescriptor(dir), undefined);
-    writeFileSync(bridgeDescriptorPath(dir), JSON.stringify({ version: 2, origin: 'http://127.0.0.1:1', pid: 1 }), 'utf8');
+    writeFileSync(
+      bridgeDescriptorPath(dir),
+      JSON.stringify({ version: 2, origin: 'http://127.0.0.1:1', pid: 1 }),
+      'utf8',
+    );
     assert.equal(readBridgeDescriptor(dir), undefined);
     assert.equal(parseBridgeDescriptor({ version: 1, origin: 'http://127.0.0.1:1' }), undefined);
     assert.equal(parseBridgeDescriptor(null), undefined);
