@@ -7,8 +7,8 @@
 | 用途 | 路径 |
 | --- | --- |
 | 可执行文件 | `E:\projects\dsh-pet\app\dsh-pet.exe`（junction，指向 `D:\deepseek\dsh-pet-app\win-unpacked`） |
-| 桌面快捷方式 | 桌面「DSH 桌宠」 |
-| 开机自启 | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\DSH-Pet.lnk` |
+| 桌面快捷方式 | 无（手动启动就双击上面的 exe） |
+| 开机自启 | 已关：启动文件夹里的 `DSH-Pet.lnk` 改名成了 `DSH-Pet.lnk.disabled`（启动文件夹只执行 `.lnk/.exe/.url` 这类扩展名） |
 | 用户数据（配置/账本/日志） | `<exe 目录>\data\`（即 `D:\deepseek\dsh-pet-app\win-unpacked\data\`，便携、跟着 exe 走） |
 | 桥目录（与 DSH 交换状态） | `%APPDATA%\dsh-pet\bridge\`（两边都往这里读写小文件） |
 | Electron userData | `C:\Users\Lenovo\AppData\Roaming\dsh-pet\`（Chromium 自己的缓存，不是用户数据） |
