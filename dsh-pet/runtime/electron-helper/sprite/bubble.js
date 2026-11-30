@@ -57,6 +57,7 @@ Object.assign(PetSprite.prototype, {
       this.bubble.classList.remove('is-whisper', 'is-clickable', 'is-expanded', S.MEME_BUBBLE_CLASS);
       this.bubble.classList.add('is-on');
       window.__dshPetDebug.lastBubbleTitle = '待办事项';
+      this.layoutBubble();
       this.syncInputBusy();
       return;
     }
@@ -127,8 +128,20 @@ Object.assign(PetSprite.prototype, {
       line.textContent = this.workText;
       this.bubble.appendChild(line);
     } else if (slot === 'whisper') {
-      // 配图（shared 生成的 <img> + 共用样式）：先看图再读话
-      if (whisperImg) this.bubble.appendChild(whisperImg);
+      // 配图（shared 生成的 <img> + 共用样式）：先看图再读话；图片加载撑开高度后重算防出屏位置
+      if (whisperImg) {
+        whisperImg.addEventListener(
+          'load',
+          () => {
+            if (this.bubble.classList.contains('is-on')) {
+              this.layoutBubble();
+              this.syncInputBusy();
+            }
+          },
+          { once: true },
+        );
+        this.bubble.appendChild(whisperImg);
+      }
       const line = document.createElement('div');
       line.className = 'pet-bub-row';
       line.textContent = this.whisperView[0]?.text ?? '';
@@ -275,8 +288,34 @@ Object.assign(PetSprite.prototype, {
     }
     this.bubble.classList.add('is-on');
     window.__dshPetDebug.lastBubbleTitle = this.bubble.textContent.slice(0, 60);
-    // 气泡内容/尺寸变了 → 重报控件矩形并同步 busy 标记。这里是所有显隐与换内容的汇聚点。
+    // 先按当前窗口 ∩ 工作区夹边，再上报控件矩形（可点击区域需对齐夹边后的最终位置）。
+    this.layoutBubble();
     this.syncInputBusy();
+  },
+
+  /**
+   * 气泡防出屏夹边：按「当前窗口 ∩ 所在屏工作区」重算水平偏移与上下翻转。
+   * 仅在气泡显示时调用；由 renderBubble、配图 onload 与 sendBounds 共同收口。
+   */
+  layoutBubble() {
+    if (!this.bubble.classList.contains('is-on')) return;
+    const bounds = this.visibleClampRect();
+    if (!bounds) return;
+    const width = this.bubble.offsetWidth;
+    const height = this.bubble.offsetHeight;
+    if (width <= 0 || height <= 0) return;
+    const p = S.bubblePlacement({
+      anchorX: this.winOffset.x + this.size / 2,
+      aboveBottomY: this.winOffset.y + this.size * 0.108,
+      belowTopY: this.winOffset.y + this.winH + 6,
+      width,
+      height,
+      bounds,
+    });
+    this.bubble.classList.toggle('is-below', p.side === 'below');
+    this.bubble.style.setProperty('--bub-shift-x', p.shiftX + 'px');
+    this.bubble.style.setProperty('--bub-shift-y', p.shiftY + 'px');
+    this.bubble.style.setProperty('--bub-arrow-x', p.arrowX + 'px');
   },
 
   /** 环境气泡内容：视图来自 shared 的 envBubbleView（与网页端同一份文案），这里只建 DOM。 */

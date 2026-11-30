@@ -175,6 +175,8 @@ class PetSprite {
       this.reportWindow(fit);
     }
     this.chatMount?.refreshLayout();
+    // 位置变了：气泡在贴边/靠顶时需要按新可见区重算防出屏偏移；只在显示时写样式。
+    if (this.bubble.classList.contains('is-on')) this.layoutBubble();
     // 位置变了：提示跟的是光标，而光标存视口坐标，窗口一移就必须重摆，否则提示会跟着窗口漂走。
     // 只在显示时重摆（漫游逐帧调本函数，没显示提示时不做无谓的 DOM 写入）。
     if (this.tipOn) this.renderTip();

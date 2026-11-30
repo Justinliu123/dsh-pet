@@ -80,7 +80,7 @@
       .pet-bubble {
         position: absolute;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px));
         bottom: calc(100% - var(--pet-size, 462px) * 0.108);
         width: max-content;
         /* 钉死 content-box：本文件全局设了 border-box，那会让 min/max-width 把内边距也算进去，
@@ -126,45 +126,56 @@
       .pet-bubble::after {
         content: '';
         position: absolute;
-        left: 50%;
+        left: calc(50% + var(--bub-arrow-x, 0px));
         bottom: calc(var(--f) * -0.3736);
         transform: translateX(-50%);
         border: calc(var(--f) * 0.3736) solid transparent;
         border-top-color: rgba(255, 255, 255, 0.92);
         border-bottom: none;
       }
+      /* 贴屏幕顶边上方装不下时翻到宠物下方：尖角翻转到气泡顶部朝上指宠物 */
+      .pet-bubble.is-below {
+        bottom: auto;
+        top: calc(100% + 6px);
+      }
+      .pet-bubble.is-below::after {
+        bottom: auto;
+        top: calc(var(--f) * -0.3736);
+        border-top: none;
+        border-bottom: calc(var(--f) * 0.3736) solid rgba(255, 255, 255, 0.92);
+      }
       .pet-bubble.is-on {
         opacity: 1;
       }
       /* 戳破：鼓一下 → 缩成小泡泡 → 模糊散掉，与浏览器 overlay 同一套 keyframes。
-         transform 必须带 translateX(-50%)：气泡靠它居中，动画一覆盖就会横向跳半个身位 */
+         transform 必须带当前的居中与防出屏偏移，动画一覆盖就会横向/竖向瞬移 */
       .pet-bubble.is-popping {
         pointer-events: none;
         animation: popOut 0.42s cubic-bezier(0.2, 0.72, 0.3, 1) forwards;
       }
       @keyframes popOut {
         0% {
-          transform: translateX(-50%) scale(1);
+          transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px)) scale(1);
           opacity: 1;
           filter: blur(0);
         }
         16% {
-          transform: translateX(-50%) scale(1.07);
+          transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px)) scale(1.07);
           opacity: 1;
           filter: blur(0);
         }
         34% {
-          transform: translateX(-50%) scale(1.16);
+          transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px)) scale(1.16);
           opacity: 0.92;
           filter: blur(0.3px);
         }
         62% {
-          transform: translateX(-50%) scale(0.9);
+          transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px)) scale(0.9);
           opacity: 0.42;
           filter: blur(2px);
         }
         100% {
-          transform: translateX(-50%) scale(0.55);
+          transform: translate(calc(-50% + var(--bub-shift-x, 0px)), var(--bub-shift-y, 0px)) scale(0.55);
           opacity: 0;
           filter: blur(7px);
         }
