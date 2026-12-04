@@ -192,6 +192,10 @@
         justify-content: space-between;
         gap: calc(var(--f) * 0.6593);
         flex-wrap: wrap;
+        /* 纯文本行是匿名 flex 项：min-width:auto 取 min-content，而 break-word 不改 min-content，
+           长文本会拒绝收缩、顶破气泡宽度上限。anywhere 把 min-content 算成可断，先缩到上限再折行；
+           下面 > span 与 .pet-bub-val 的 nowrap 仍生效，档位片段与金额列照旧不拆字。 */
+        overflow-wrap: anywhere;
       }
       /* 档位行由多个片段拼成：只允许在片段之间换行，片段内部不拆字 */
       .pet-bub-row > span {

@@ -67,7 +67,10 @@ const bubbleCss = [
     'min-width:calc(var(--f)*2.1978);max-width:min(calc(var(--f)*10.989),100%)}',
   // 配图样式在 shared 的 MEME_BUBBLE_CSS，这里只保留标题与行样式。
   '.dsh-pet-bubble .pet-bub-title{font-size:calc(var(--f)*0.7692);color:rgba(43,43,43,.6);margin-bottom:calc(var(--f)*0.1978)}',
-  '.dsh-pet-bubble .pet-bub-row{display:flex;justify-content:space-between;gap:calc(var(--f)*0.6593);flex-wrap:wrap}',
+  // 行内文本是匿名 flex 项：min-width:auto 取 min-content，而 break-word 不改 min-content，长文本会
+  // 拒绝收缩、顶破气泡宽度上限。anywhere 把 min-content 算成可断，先缩到上限再折行；下面 > span 的
+  // nowrap 仍生效，档位片段照旧不拆字。
+  '.dsh-pet-bubble .pet-bub-row{display:flex;justify-content:space-between;gap:calc(var(--f)*0.6593);flex-wrap:wrap;overflow-wrap:anywhere}',
   // 档位行由多个片段拼成：只在片段之间换行，片段内部不拆字，避免竖排。
   '.dsh-pet-bubble .pet-bub-row>span{white-space:nowrap}',
   // 档位行左对齐：片段是拼起来的一句话，不能按 space-between 摊开。
